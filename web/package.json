@@ -1,0 +1,9 @@
+{
+  "name": "sewaps-web",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Sistem rental PlayStation SewaPS",
+  "scripts": {
+    "start": "node server.js"
+  }
+}

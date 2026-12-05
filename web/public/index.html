@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#10101a">
+<title>SewaPS — Rental PlayStation</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand"><span class="brand-icon">🎮</span><div><b>SEWA<span>PS</span></b><small>PLAYSTATION RENTAL</small></div></div>
+    <div class="nav-label">MENU UTAMA</div>
+    <button class="nav active" data-page="dashboard">▦ <span>Dashboard</span></button>
+    <button class="nav" data-page="units">🎮 <span>Data PlayStation</span></button>
+    <button class="nav" data-page="bookings">▤ <span>Booking & Transaksi</span></button>
+    <button class="nav" data-page="public">＋ <span>Booking Pelanggan</span></button>
+    <button class="nav" data-page="settings">⚙ <span>Keamanan Akun</span></button>
+    <div class="sidebar-bottom"><small>SEWAPS WEB v1.0</small><button id="logout" class="logout">↪ Keluar</button></div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar"><button id="menu" class="menu">☰</button><div><b id="pageTitle">Dashboard</b><small>Kelola bisnis rental PlayStation</small></div><div class="admin-pill">● <span id="adminName">Admin</span></div></header>
+
+    <section id="loginView" class="login-wrap">
+      <div class="login-card">
+        <div class="login-logo">🎮</div><h1>SEWA<span>PS</span></h1>
+        <p>Masuk ke panel pengelolaan rental</p>
+        <form id="loginForm">
+          <label>Username</label><input id="username" value="admin" required>
+          <label>Password</label><input id="password" type="password" placeholder="Masukkan password" required>
+          <button class="primary full">Masuk Dashboard →</button>
+        </form>
+        <div id="loginError" class="error"></div>
+      </div>
+    </section>
+
+    <section id="adminView" hidden>
+      <div id="dashboardPage" class="page">
+        <div class="welcome"><div><span class="eyebrow">OVERVIEW</span><h1>Dashboard SewaPS</h1><p>Ringkasan aktivitas rental PlayStation kamu.</p></div><span class="live">● SISTEM AKTIF</span></div>
+        <div class="stats">
+          <article class="stat"><span>Total Booking</span><strong id="statBookings">0</strong><small>Seluruh pesanan</small></article>
+          <article class="stat"><span>Pendapatan Lunas</span><strong id="statRevenue">Rp0</strong><small>Pembayaran terkonfirmasi</small></article>
+          <article class="stat"><span>Menunggu Konfirmasi</span><strong id="statPending">0</strong><small>Perlu ditindaklanjuti</small></article>
+          <article class="stat"><span>Unit PlayStation</span><strong id="statUnits">0</strong><small>Total unit terdaftar</small></article>
+        </div>
+        <div class="panel"><div class="panel-head"><div><h2>Aktivitas Terbaru</h2><p>Booking yang masuk ke sistem</p></div><button class="outline" data-goto="bookings">Lihat semua →</button></div><div id="recentBookings" class="table-wrap"></div></div>
+      </div>
+
+      <div id="settingsPage" class="page" hidden>
+        <div class="welcome">
+          <div><span class="eyebrow">SECURITY</span><h1>Keamanan Akun</h1>
+          <p>Ubah password administrator SewaPS.</p></div>
+        </div>
+        <div class="panel booking-panel">
+          <form id="passwordForm">
+            <label>Password lama</label>
+            <input name="old_password" type="password" required>
+            <label>Password baru</label>
+            <input name="new_password" type="password" minlength="10" required>
+            <label>Ulangi password baru</label>
+            <input name="confirm_password" type="password" minlength="10" required>
+            <button class="primary">Simpan Password Baru</button>
+          </form>
+          <div id="passwordMessage"></div>
+        </div>
+      </div>
+
+      <div id="unitsPage" class="page" hidden>
+        <div class="welcome"><div><span class="eyebrow">INVENTARIS</span><h1>Data PlayStation</h1><p>Kelola unit dan tarif bermain.</p></div><button class="primary" id="addUnit">＋ Tambah Unit</button></div>
+        <div class="panel"><div id="unitList" class="table-wrap"></div></div>
+      </div>
+
+      <div id="bookingsPage" class="page" hidden>
+        <div class="welcome"><div><span class="eyebrow">TRANSAKSI</span><h1>Booking & Pembayaran</h1><p>Kelola pesanan dan konfirmasi pembayaran.</p></div></div>
+        <div class="panel"><div id="bookingList" class="table-wrap"></div></div>
+      </div>
+
+      <div id="publicPage" class="page" hidden>
+        <div class="welcome"><div><span class="eyebrow">CUSTOMER</span><h1>Booking Pelanggan</h1><p>Formulir pemesanan bermain di tempat.</p></div></div>
+        <div class="panel booking-panel">
+          <form id="bookingForm" class="form-grid">
+            <div><label>Nama pelanggan</label><input name="customer_name" required placeholder="Nama lengkap"></div>
+            <div><label>Nomor WhatsApp</label><input name="phone" required placeholder="08xxxxxxxxxx"></div>
+            <div><label>Pilih unit</label><select name="unit_id" id="bookingUnit" required></select></div>
+            <div><label>Tanggal bermain</label><input name="booking_date" type="date" required></div>
+            <div><label>Jam mulai</label><input name="start_time" type="time" required></div>
+            <div><label>Durasi (jam)</label><input name="duration" type="number" min="1" max="12" value="2" required></div>
+            <div><label>Metode pembayaran</label><select name="payment_method"><option value="tunai">Tunai di tempat</option><option value="gateway">Pembayaran online (gateway)</option></select></div>
+            <div class="form-actions"><button class="primary">Buat Booking</button></div>
+          </form>
+          <div id="bookingMessage"></div>
+        </div>
+      </div>
+    </section>
+    <footer>© 2026 SewaPS Rental · Sistem Manajemen PlayStation</footer>
+  </main>
+</div>
+<div id="modal" class="modal" hidden><div class="modal-card"><div class="modal-head"><h2 id="modalTitle">Tambah Unit</h2><button id="closeModal">✕</button></div><form id="unitForm">
+<input type="hidden" name="id">
+<label>Nama unit</label><input name="name" required placeholder="PlayStation 5 - Unit 02">
+<label>Tipe konsol</label><select name="console_type"><option>PS5</option><option>PS4</option><option>PS3</option></select>
+<label>Harga per jam (Rp)</label><input name="price_per_hour" type="number" min="0" required>
+<label>Status</label><select name="status"><option value="tersedia">Tersedia</option><option value="nonaktif">Nonaktif</option></select>
+<label>Deskripsi</label><input name="description" placeholder="Keterangan unit">
+<button class="primary full">Simpan Unit</button>
+</form></div></div>
+<div id="toast" class="toast"></div>
+<script src="/app.js"></script>
+</body>
+</html>
