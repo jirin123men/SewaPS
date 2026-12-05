@@ -5,5 +5,8 @@
   "description": "Sistem rental PlayStation SewaPS",
   "scripts": {
     "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=22.13.0 <25"
   }
 }

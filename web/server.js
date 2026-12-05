@@ -6,7 +6,7 @@ const { DatabaseSync } = require('node:sqlite');
 
 const PORT = Number(process.env.PORT || 3000);
 const ROOT = __dirname;
-const DB_DIR = path.join(ROOT, 'data');
+const DB_DIR = process.env.SEWAPS_DATA_DIR || path.join(ROOT, 'data');
 fs.mkdirSync(DB_DIR, { recursive: true });
 
 const db = new DatabaseSync(path.join(DB_DIR, 'sewaps.db'));
