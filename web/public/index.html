@@ -21,7 +21,32 @@
   </aside>
 
   <main class="main">
-    <header class="topbar"><button id="menu" class="menu">☰</button><div><b id="pageTitle">Dashboard</b><small>Kelola bisnis rental PlayStation</small></div><div class="admin-pill">● <span id="adminName">Admin</span></div></header>
+    <header class="topbar">
+  <button id="menu" class="menu">☰</button>
+  <div>
+    <b id="pageTitle">Dashboard</b>
+    <small>Kelola bisnis rental PlayStation</small>
+  </div>
+  <div class="topbar-actions">
+    <button id="enableSound" class="outline">🔊 Aktifkan Suara</button>
+    <button id="notificationButton" class="notification-button">
+      🔔 <span id="notificationCount">0</span>
+    </button>
+    <div class="admin-pill">● <span id="adminName">Admin</span></div>
+  </div>
+</header>
+
+<div id="notificationPanel" class="notification-panel" hidden>
+  <div class="notification-heading">
+    <strong>Notifikasi SewaPS</strong>
+    <button id="closeNotifications" class="outline">Tutup</button>
+  </div>
+  <div id="notificationList">Belum ada notifikasi.</div>
+  <button id="markNotificationsRead" class="outline full">
+    Tandai semua sudah dibaca
+  </button>
+  <button id="testSound" class="outline full">▶ Tes Suara</button>
+</div>
 
     <section id="loginView" class="login-wrap">
       <div class="login-card">
@@ -46,6 +71,17 @@
           <article class="stat"><span>Unit PlayStation</span><strong id="statUnits">0</strong><small>Total unit terdaftar</small></article>
         </div>
         <div class="panel"><div class="panel-head"><div><h2>Aktivitas Terbaru</h2><p>Booking yang masuk ke sistem</p></div><button class="outline" data-goto="bookings">Lihat semua →</button></div><div id="recentBookings" class="table-wrap"></div></div>
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>Riwayat Aktivitas Sistem</h2>
+              <p>Catatan perubahan booking, pembayaran, dan sesi bermain</p>
+            </div>
+          </div>
+          <div id="activityLogList" class="activity-log-list">
+            Memuat riwayat aktivitas...
+          </div>
+        </div>
       </div>
 
       <div id="settingsPage" class="page" hidden>
@@ -74,7 +110,36 @@
 
       <div id="bookingsPage" class="page" hidden>
         <div class="welcome"><div><span class="eyebrow">TRANSAKSI</span><h1>Booking & Pembayaran</h1><p>Kelola pesanan dan konfirmasi pembayaran.</p></div></div>
+
+        <div class="panel report-panel">
+          <div class="panel-head">
+            <div><h2>Laporan Transaksi Penyewaan</h2><p>Rekap pendapatan dan riwayat penyewaan PlayStation</p></div>
+          </div>
+          <div class="report-filters">
+            <div><label>Periode laporan</label>
+              <select id="reportPeriod">
+                <option value="day">Harian</option>
+                <option value="week">Mingguan</option>
+                <option value="month">Bulanan</option>
+                <option value="year">Tahunan</option>
+              </select>
+            </div>
+            <div><label>Pilih tanggal acuan</label><input id="reportDate" type="date"></div>
+            <button class="primary" id="applyReport">Tampilkan</button>
+            <button class="outline" id="exportExcel">Export Excel</button>
+            <button class="outline" id="exportPdf">Export PDF</button>
+          </div>
+          <div id="reportPeriodLabel" class="report-period-label"></div>
+          <div class="report-stats">
+            <div class="report-stat"><span>Pendapatan PS3</span><strong id="reportPS3">Rp0</strong></div>
+            <div class="report-stat"><span>Pendapatan PS4</span><strong id="reportPS4">Rp0</strong></div>
+            <div class="report-stat"><span>Total Pendapatan Lunas</span><strong id="reportTotal">Rp0</strong></div>
+            <div class="report-stat"><span>Transaksi Lunas</span><strong id="reportCount">0</strong></div>
+          </div>
+          <div class="table-wrap" id="reportTable"></div>
+        </div>
         <div class="panel"><div id="bookingList" class="table-wrap"></div></div>
+
       </div>
 
       <div id="publicPage" class="page" hidden>
