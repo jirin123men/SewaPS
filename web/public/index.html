@@ -71,18 +71,8 @@
           <article class="stat"><span>Unit PlayStation</span><strong id="statUnits">0</strong><small>Total unit terdaftar</small></article>
         </div>
         <div class="panel"><div class="panel-head"><div><h2>Aktivitas Terbaru</h2><p>Booking yang masuk ke sistem</p></div><button class="outline" data-goto="bookings">Lihat semua →</button></div><div id="recentBookings" class="table-wrap"></div></div>
-        <div class="panel">
-          <div class="panel-head">
-            <div>
-              <h2>Riwayat Aktivitas Sistem</h2>
-              <p>Catatan perubahan booking, pembayaran, dan sesi bermain</p>
-            </div>
-          </div>
-          <div id="activityLogList" class="activity-log-list">
-            Memuat riwayat aktivitas...
-          </div>
+
         </div>
-      </div>
 
       <div id="settingsPage" class="page" hidden>
         <div class="welcome">
@@ -159,6 +149,24 @@
         </div>
       </div>
     </section>
+
+    <nav id="mobileBottomNav" class="mobile-bottom-nav" aria-label="Navigasi utama">
+      <button class="nav mobile-nav-item active" data-page="dashboard">
+        <span class="mobile-nav-icon">⌂</span><span>Beranda</span>
+      </button>
+      <button class="nav mobile-nav-item" data-page="units">
+        <span class="mobile-nav-icon">▣</span><span>Unit PS</span>
+      </button>
+      <button class="nav mobile-nav-item" data-page="bookings">
+        <span class="mobile-nav-icon">▤</span><span>Transaksi</span>
+      </button>
+      <button class="nav mobile-nav-item" data-page="public">
+        <span class="mobile-nav-icon">＋</span><span>Booking</span>
+      </button>
+      <button class="nav mobile-nav-item" data-page="settings">
+        <span class="mobile-nav-icon">⚙</span><span>Akun</span>
+      </button>
+    </nav>
     <footer>© 2026 SewaPS Rental · Sistem Manajemen PlayStation</footer>
   </main>
 </div>
