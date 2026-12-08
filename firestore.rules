@@ -93,5 +93,45 @@ service cloud.firestore {
 
       allow delete: if isAdmin();
     }
+
+    match /notifications/{notificationId} {
+      allow read, delete: if isAdmin();
+
+      allow create: if isAdmin()
+        && request.resource.data.keys().hasAll([
+          'title', 'message', 'type', 'read', 'created_at'
+        ])
+        && request.resource.data.keys().hasOnly([
+          'title', 'message', 'type', 'booking_id', 'read', 'created_at'
+        ])
+        && request.resource.data.title is string
+        && request.resource.data.message is string
+        && request.resource.data.type is string
+        && request.resource.data.read == false
+        && request.resource.data.created_at == request.time;
+
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data)
+          .affectedKeys().hasOnly(['read'])
+        && request.resource.data.read is bool;
+    }
+
+    match /activity_logs/{logId} {
+      allow read: if isAdmin();
+
+      allow create: if isAdmin()
+        && request.resource.data.keys().hasAll([
+          'actor', 'action', 'description', 'created_at'
+        ])
+        && request.resource.data.keys().hasOnly([
+          'actor', 'action', 'description', 'booking_id', 'created_at'
+        ])
+        && request.resource.data.actor is string
+        && request.resource.data.action is string
+        && request.resource.data.description is string
+        && request.resource.data.created_at == request.time;
+
+      allow update, delete: if false;
+    }
   }
 }
