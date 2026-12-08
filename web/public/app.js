@@ -227,6 +227,16 @@ async function loadDashboard() {
   );
 }
 
+
+function timerText(ms) {
+  if (ms <= 0) return "WAKTU HABIS";
+  const total = Math.floor(ms / 1000);
+  const h = Math.floor(total / 3600);
+  const m = Math.floor((total % 3600) / 60);
+  const sec = total % 60;
+  return [h, m, sec].map(n => String(n).padStart(2, "0")).join(":");
+}
+
 function tableBookings(rows, actions) {
   if (!rows.length) {
     return '<div class="empty">Belum ada booking.</div>';
@@ -240,54 +250,177 @@ function tableBookings(rows, actions) {
       <th>Jadwal</th>
       <th>Total</th>
       <th>Status</th>
+      <th>Timer</th>
       ${actions ? '<th>Aksi</th>' : ''}
     </tr></thead>
     <tbody>
-    ${rows.map(b => `
-      <tr>
+    ${rows.map(b => {
+      const end = b.ends_at?.toMillis?.() || 0;
+      const session = b.session_status || "menunggu";
+
+      let timer = "Belum dimulai";
+      if (session === "berjalan") {
+        timer = `<strong data-timer="${end}">${timerText(end - Date.now())}</strong>`;
+      } else if (session === "selesai") {
+        timer = "Sesi selesai";
+      }
+
+      let buttons = "";
+      if (actions) {
+        buttons += `
+          <button class="action" data-booking-id="${esc(b.id)}"
+            data-status="dikonfirmasi" data-payment="${esc(b.payment_status)}">
+            Konfirmasi
+          </button>`;
+
+        if (session === "berjalan") {
+          buttons += `
+            <button class="action" data-session-action="extend"
+              data-booking-id="${esc(b.id)}">Tambah Waktu</button>
+            <button class="action" data-session-action="finish"
+              data-booking-id="${esc(b.id)}">Selesaikan Sesi</button>`;
+        } else if (session !== "selesai" &&
+                   b.booking_status === "dikonfirmasi") {
+          buttons += `
+            <button class="action" data-session-action="start"
+              data-booking-id="${esc(b.id)}">Mulai Bermain</button>`;
+        }
+
+        buttons += `
+          <button class="action" data-booking-id="${esc(b.id)}"
+            data-status="dibatalkan" data-payment="${esc(b.payment_status)}">
+            Batal
+          </button>
+          <button class="action" data-booking-id="${esc(b.id)}"
+            data-status="${esc(b.booking_status)}" data-payment="lunas">
+            Tandai Lunas
+          </button>`;
+      }
+
+      return `<tr>
         <td>#${esc(b.id.slice(0, 8))}</td>
         <td>${esc(b.customer_name)}<br><small>${esc(b.phone)}</small></td>
         <td>${esc(b.unit_name || b.unit_id)}</td>
-        <td>${esc(b.booking_date)}<br>${esc(b.start_time)} (${Number(b.duration)} jam)</td>
+        <td>${esc(b.booking_date)}<br>${esc(b.start_time)}
+          (${Number(b.duration)} jam)</td>
         <td>${money(b.total)}</td>
         <td>
           <span class="tag ${
-            b.booking_status === 'selesai' ? 'green' :
-            b.booking_status === 'menunggu' ? 'orange' : ''
+            b.booking_status === "selesai" ? "green" :
+            b.booking_status === "menunggu" ? "orange" : ""
           }">${esc(b.booking_status)}</span>
           <br><small>${esc(b.payment_status)}</small>
+          <br><small>Sesi: ${esc(session)}</small>
         </td>
-        ${actions ? `<td>
-          <button class="action" data-booking-id="${esc(b.id)}" data-status="dikonfirmasi" data-payment="${esc(b.payment_status)}">Konfirmasi</button>
-          <button class="action" data-booking-id="${esc(b.id)}" data-status="selesai" data-payment="lunas">Selesai + Lunas</button>
-          <button class="action" data-booking-id="${esc(b.id)}" data-status="dibatalkan" data-payment="${esc(b.payment_status)}">Batal</button>
-          <button class="action" data-booking-id="${esc(b.id)}" data-status="${esc(b.booking_status)}" data-payment="lunas">Tandai Lunas</button>
-        </td>` : ''}
-      </tr>
-    `).join('')}
+        <td>${timer}</td>
+        ${actions ? `<td>${buttons}</td>` : ""}
+      </tr>`;
+    }).join("")}
     </tbody>
   </table>`;
 }
 
 async function loadBookings() {
-  $('bookingList').innerHTML = '<p>Memuat transaksi...</p>';
+  $("bookingList").innerHTML = "<p>Memuat transaksi...</p>";
   const bookings = await getBookings();
-  $('bookingList').innerHTML = tableBookings(bookings, true);
+  $("bookingList").innerHTML = tableBookings(bookings, true);
+  updateBookingTimers();
 }
 
-$('bookingList').addEventListener('click', async e => {
-  const button = e.target.closest('[data-booking-id]');
+function updateBookingTimers() {
+  document.querySelectorAll("[data-timer]").forEach(el => {
+    const end = Number(el.dataset.timer);
+    const remaining = end - Date.now();
+    el.textContent = timerText(remaining);
+    if (remaining <= 0) el.classList.add("tag", "orange");
+  });
+}
+
+if (window.bookingTimerInterval) {
+  clearInterval(window.bookingTimerInterval);
+}
+window.bookingTimerInterval = setInterval(updateBookingTimers, 1000);
+
+const expiringBookings = new Set();
+
+$("bookingList").addEventListener("click", async e => {
+  const sessionButton = e.target.closest("[data-session-action]");
+  const button = e.target.closest("[data-booking-id]");
   if (!button) return;
 
   const id = button.dataset.bookingId;
+  const bookingRef = doc(db, "bookings", id);
 
   try {
-    await updateDoc(doc(db, 'bookings', id), {
+    if (sessionButton) {
+      const action = sessionButton.dataset.sessionAction;
+      const snap = await getDoc(bookingRef);
+      if (!snap.exists()) throw new Error("Booking tidak ditemukan.");
+
+      const booking = snap.data();
+
+      if (action === "start") {
+        if (booking.booking_status !== "dikonfirmasi") {
+          throw new Error("Konfirmasi booking terlebih dahulu.");
+        }
+        if (booking.session_status === "berjalan") {
+          throw new Error("Sesi sudah berjalan.");
+        }
+
+        const duration = Number(booking.duration);
+        if (!Number.isInteger(duration) || duration < 1) {
+          throw new Error("Durasi booking tidak valid.");
+        }
+
+        await updateDoc(bookingRef, {
+          session_status: "berjalan",
+          started_at: serverTimestamp(),
+          ends_at: new Date(Date.now() + duration * 3600000)
+        });
+        toast("Sesi bermain dimulai!");
+      }
+
+      if (action === "extend") {
+        if (booking.session_status !== "berjalan") {
+          throw new Error("Sesi tidak sedang berjalan.");
+        }
+
+        const hours = Number(prompt("Tambah waktu berapa jam? (1-12)", "1"));
+        if (!Number.isInteger(hours) || hours < 1 || hours > 12) {
+          throw new Error("Masukkan tambahan waktu 1 sampai 12 jam.");
+        }
+
+        const currentEnd = booking.ends_at?.toMillis?.();
+        if (!currentEnd) throw new Error("Waktu akhir sesi tidak ditemukan.");
+
+        await updateDoc(bookingRef, {
+          ends_at: new Date(Math.max(currentEnd, Date.now()) +
+            hours * 3600000),
+          extra_hours: Number(booking.extra_hours || 0) + hours
+        });
+        toast("Waktu bermain berhasil ditambah.");
+      }
+
+      if (action === "finish") {
+        if (!confirm("Selesaikan sesi bermain sekarang?")) return;
+
+        await updateDoc(bookingRef, {
+          session_status: "selesai",
+          booking_status: "selesai"
+        });
+        toast("Sesi bermain selesai.");
+      }
+
+      await loadBookings();
+      return;
+    }
+
+    await updateDoc(bookingRef, {
       booking_status: button.dataset.status,
       payment_status: button.dataset.payment
     });
 
-    toast('Transaksi diperbarui');
+    toast("Transaksi diperbarui");
     await loadBookings();
   } catch (error) {
     toast(errorMessage(error));
