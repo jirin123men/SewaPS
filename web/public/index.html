@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#10101a">
 <title>SewaPS — Rental PlayStation</title>
-<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="./style.css">
 </head>
 <body>
 <div class="app">
@@ -28,7 +28,7 @@
         <div class="login-logo">🎮</div><h1>SEWA<span>PS</span></h1>
         <p>Masuk ke panel pengelolaan rental</p>
         <form id="loginForm">
-          <label>Username</label><input id="username" value="admin" required>
+          <label>Email Administrator</label><input id="username" type="email" placeholder="admin@email.com" autocomplete="username" required>
           <label>Password</label><input id="password" type="password" placeholder="Masukkan password" required>
           <button class="primary full">Masuk Dashboard →</button>
         </form>
@@ -107,6 +107,6 @@
 <button class="primary full">Simpan Unit</button>
 </form></div></div>
 <div id="toast" class="toast"></div>
-<script src="/app.js"></script>
+<script type="module" src="./app.js"></script>
 </body>
 </html>

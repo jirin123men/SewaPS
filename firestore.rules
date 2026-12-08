@@ -1,0 +1,106 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isAdmin() {
+      return request.auth != null
+        && exists(
+          /databases/$(database)/documents/admins/$(request.auth.uid)
+        );
+    }
+
+    match /admins/{userId} {
+      allow read: if request.auth != null
+        && request.auth.uid == userId;
+      allow write: if false;
+    }
+
+    match /units/{unitId} {
+      allow read: if isAdmin()
+        || resource.data.status == 'tersedia';
+
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /bookings/{bookingId} {
+      allow read: if isAdmin();
+
+      allow create: if
+        request.resource.data.keys().hasAll([
+          'customer_name',
+          'phone',
+          'unit_id',
+          'unit_name',
+          'booking_date',
+          'start_time',
+          'duration',
+          'total',
+          'payment_method',
+          'payment_status',
+          'booking_status',
+          'created_at'
+        ])
+        && request.resource.data.keys().hasOnly([
+          'customer_name',
+          'phone',
+          'unit_id',
+          'unit_name',
+          'booking_date',
+          'start_time',
+          'duration',
+          'total',
+          'payment_method',
+          'payment_status',
+          'booking_status',
+          'created_at'
+        ])
+        && request.resource.data.customer_name is string
+        && request.resource.data.customer_name.size() >= 2
+        && request.resource.data.customer_name.size() <= 100
+        && request.resource.data.phone is string
+        && request.resource.data.phone.size() >= 8
+        && request.resource.data.phone.size() <= 20
+        && request.resource.data.unit_id is string
+        && request.resource.data.unit_name is string
+        && request.resource.data.booking_date is string
+        && request.resource.data.booking_date.matches(
+          '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'
+        )
+        && request.resource.data.start_time is string
+        && request.resource.data.start_time.matches(
+          '^([01][0-9]|2[0-3]):[0-5][0-9]$'
+        )
+        && request.resource.data.duration is int
+        && request.resource.data.duration >= 1
+        && request.resource.data.duration <= 12
+        && request.resource.data.payment_method in ['tunai', 'gateway']
+        && request.resource.data.payment_status == 'belum_bayar'
+        && request.resource.data.booking_status == 'menunggu'
+        && request.resource.data.created_at == request.time
+        && exists(
+          /databases/$(database)/documents/units/$(request.resource.data.unit_id)
+        )
+        && get(
+          /databases/$(database)/documents/units/$(request.resource.data.unit_id)
+        ).data.status == 'tersedia'
+        && request.resource.data.total ==
+          get(
+            /databases/$(database)/documents/units/$(request.resource.data.unit_id)
+          ).data.price_per_hour * request.resource.data.duration;
+
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data)
+          .affectedKeys()
+          .hasOnly(['booking_status', 'payment_status'])
+        && request.resource.data.booking_status in [
+          'menunggu', 'dikonfirmasi', 'selesai', 'dibatalkan'
+        ]
+        && request.resource.data.payment_status in [
+          'belum_bayar', 'lunas'
+        ];
+
+      allow delete: if isAdmin();
+    }
+  }
+}
